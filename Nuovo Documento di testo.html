@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Per il mio amore ❤️</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ffe6e6; /* Sfondo rosa chiaro */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Evita scrollbar */
+            text-align: center;
+        }
+
+        h1 {
+            color: #d32f2f;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            z-index: 10; /* Assicura che il testo stia sopra */
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        img {
+            width: 200px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap; /* Permette ai bottoni di andare a capo se serve */
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            z-index: 100; /* I bottoni devono essere sempre cliccabili */
+        }
+
+        #btnYes {
+            background-color: #4CAF50; /* Verde */
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        #btnNo {
+            background-color: #f44336; /* Rosso */
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            /* Nota: la position absolute viene messa da JS al primo tocco */
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #celebration {
+            font-size: 1.5rem;
+            color: #e91e63;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img id="mainImage" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7-621i01ymATZvotS9YwLTYQoLuU_O-GSBb1brVD3AcIwnbYI6Vzd4xLIR-sZUHJcmYUAmvoCifw1UOH_EfTfgCR7nQVVH1E2gIAfLrLbsQ&s=10" alt="Immagine Triste">
+        
+        <h1 id="question">Vuoi essere il mio Valentino? 🌹</h1>
+
+        <div class="buttons">
+            <button id="btnYes" onclick="acceptLove()">Sì, certo! ❤️</button>
+            <button id="btnNo" onmouseover="moveButton()" ontouchstart="moveButton()">No 😢</button>
+        </div>
+        
+        <div id="celebration" class="hidden">
+            <h1>Finalmente! 🎉 Ti amo! ❤️</h1>
+            <p style="font-size: 1.5rem; color: #333; margin-top: 10px; font-weight: bold;">
+                Ci vediamo sabato 14! 🍕🍷<br>
+                (Con kebab e balletto)
+            </p>
+            <img src="https://www.parcocappeller.it/wp-content/uploads/2024/06/suricata-1.jpg" alt="Immagine Felice">
+        </div>
+    </div>
+
+    <script>
+        const btnNo = document.getElementById('btnNo');
+        const btnYes = document.getElementById('btnYes');
+        const question = document.getElementById('question');
+        const mainImage = document.getElementById('mainImage');
+        const celebration = document.getElementById('celebration');
+        const buttonsDiv = document.querySelector('.buttons');
+
+        const noTexts = [
+            "Sei sicuro?", "Davvero?", "Ripensaci!", "Daiiii...", 
+            "Mi spezzi il cuore! 💔", "Piangerò... 😭", "Cattivo...", 
+            "Basta...", "Clicca SÌ!", "TI PREGO!"
+        ];
+
+        let clickCount = 0;
+
+        function moveButton() {
+            clickCount++;
+            
+            // Cambia testo
+            if (clickCount < noTexts.length) {
+                btnNo.innerText = noTexts[clickCount];
+            }
+
+            // Ingrandisce il pulsante SI
+            const currentSize = 1.2 + (clickCount * 0.2);
+            btnYes.style.transform = `scale(${currentSize})`;
+            
+            // --- NUOVA LOGICA DI MOVIMENTO (PICCOLI SPOSTAMENTI) ---
+            
+            // 1. Otteniamo la posizione attuale del bottone
+            // Se è la prima volta (position static), usiamo getBoundingClientRect
+            let currentX = parseFloat(btnNo.style.left);
+            let currentY = parseFloat(btnNo.style.top);
+            
+            if (isNaN(currentX) || isNaN(currentY)) {
+                const rect = btnNo.getBoundingClientRect();
+                currentX = rect.left;
+                currentY = rect.top;
+            }
+
+            // 2. Definiamo quanto può spostarsi (es. massimo 150px in ogni direzione)
+            const moveRange = 150;
+            
+            // Genera un numero casuale tra -150 e +150
+            const randomX = (Math.random() - 0.5) * moveRange * 2;
+            const randomY = (Math.random() - 0.5) * moveRange * 2;
+
+            let newX = currentX + randomX;
+            let newY = currentY + randomY;
+
+            // 3. Controllo Bordi (Per non farlo uscire dallo schermo)
+            const maxWidth = window.innerWidth - btnNo.offsetWidth - 20; // 20px di margine
+            const maxHeight = window.innerHeight - btnNo.offsetHeight - 20;
+
+            // Se esce a sinistra o destra, lo riportiamo dentro
+            if (newX < 20) newX = 20;
+            if (newX > maxWidth) newX = maxWidth;
+            
+            // Se esce sopra o sotto
+            if (newY < 20) newY = 20;
+            if (newY > maxHeight) newY = maxHeight;
+
+            // 4. Applichiamo la nuova posizione
+            btnNo.style.position = "absolute";
+            btnNo.style.left = `${newX}px`;
+            btnNo.style.top = `${newY}px`;
+        }
+
+        function acceptLove() {
+            question.style.display = 'none';
+            buttonsDiv.style.display = 'none'; // Nasconde il contenitore dei bottoni
+            mainImage.style.display = 'none';
+            celebration.classList.remove('hidden');
+            document.body.style.backgroundColor = "#ffcdd2";
+        }
+    </script>
+</body>
+</html>
