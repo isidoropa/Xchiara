@@ -118,19 +118,22 @@
         const btnNo = document.getElementById('btnNo');
         const btnYes = document.getElementById('btnYes');
         const question = document.getElementById('question');
-        const mainImage = document.getElementById('mainImage');
+        const mainImage = document.getElementById('mainImage'); // Assicurati che l'ID sia giusto
         const celebration = document.getElementById('celebration');
         const buttonsDiv = document.querySelector('.buttons');
 
         const noTexts = [
-            "Sei sicuro?", "Davvero?", "Ripensaci!", "Daiiii...", 
-            "Mi spezzi il cuore! 💔", "Piangerò... 😭", "Cattivo...", 
-            "Basta...", "Clicca SÌ!", "TI PREGO!"
+            "Sei sicura?", "Davvero?", "Ripensaci!", "Daiiii...", 
+            "Mi spezzi il cuore! 💔", "Piangerò... 😭", "io sono buono, e tu??", 
+            "Basta...", "Clicca SÌ!", "TI PREGO!", "ooooooooooo", "non mi fare arrabbiare...", "Cattiva!", "ma non mi ami piu...", "Mi ami????"
         ];
 
         let clickCount = 0;
 
-        function moveButton() {
+        function moveButton(e) {
+            // Impedisce il comportamento standard (es. doppio tocco per zoom)
+            if(e) e.preventDefault();
+
             clickCount++;
             
             // Cambia testo
@@ -142,51 +145,52 @@
             const currentSize = 1.2 + (clickCount * 0.2);
             btnYes.style.transform = `scale(${currentSize})`;
             
-            // --- NUOVA LOGICA DI MOVIMENTO (PICCOLI SPOSTAMENTI) ---
+            // --- CALCOLO POSIZIONE SICURA ---
             
-            // 1. Otteniamo la posizione attuale del bottone
-            // Se è la prima volta (position static), usiamo getBoundingClientRect
-            let currentX = parseFloat(btnNo.style.left);
-            let currentY = parseFloat(btnNo.style.top);
+            // 1. Dimensioni dello schermo visibile (viewport)
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
             
-            if (isNaN(currentX) || isNaN(currentY)) {
-                const rect = btnNo.getBoundingClientRect();
-                currentX = rect.left;
-                currentY = rect.top;
-            }
+            // 2. Dimensioni del bottone
+            const btnWidth = btnNo.offsetWidth;
+            const btnHeight = btnNo.offsetHeight;
 
-            // 2. Definiamo quanto può spostarsi (es. massimo 150px in ogni direzione)
-            const moveRange = 150;
+            // 3. Calcoliamo un'area sicura (padding di 20px dai bordi)
+            // Il bottone non potrà andare oltre:
+            const maxLeft = viewportWidth - btnWidth - 20;
+            const maxTop = viewportHeight - btnHeight - 20;
+            const minLeft = 20;
+            const minTop = 20;
+
+            // 4. Generiamo coordinate casuali DENTRO l'area sicura
+            const randomX = Math.floor(Math.random() * (maxLeft - minLeft + 1)) + minLeft;
+            const randomY = Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+
+            // 5. Applichiamo la posizione
+            // Impostiamo position fixed per essere sicuri che sia relativo allo schermo visibile
+            btnNo.style.position = "fixed"; 
+            btnNo.style.left = randomX + "px";
+            btnNo.style.top = randomY + "px";
             
-            // Genera un numero casuale tra -150 e +150
-            const randomX = (Math.random() - 0.5) * moveRange * 2;
-            const randomY = (Math.random() - 0.5) * moveRange * 2;
-
-            let newX = currentX + randomX;
-            let newY = currentY + randomY;
-
-            // 3. Controllo Bordi (Per non farlo uscire dallo schermo)
-            const maxWidth = window.innerWidth - btnNo.offsetWidth - 20; // 20px di margine
-            const maxHeight = window.innerHeight - btnNo.offsetHeight - 20;
-
-            // Se esce a sinistra o destra, lo riportiamo dentro
-            if (newX < 20) newX = 20;
-            if (newX > maxWidth) newX = maxWidth;
-            
-            // Se esce sopra o sotto
-            if (newY < 20) newY = 20;
-            if (newY > maxHeight) newY = maxHeight;
-
-            // 4. Applichiamo la nuova posizione
-            btnNo.style.position = "absolute";
-            btnNo.style.left = `${newX}px`;
-            btnNo.style.top = `${newY}px`;
+            // Assicuriamoci che stia sopra a tutto
+            btnNo.style.zIndex = "1000"; 
         }
+
+        // Aggiungiamo gli ascoltatori di eventi in modo più robusto
+        // Usa "touchstart" per rispondere subito al tocco su mobile
+        btnNo.addEventListener('touchstart', moveButton);
+        btnNo.addEventListener('click', moveButton);
+        btnNo.addEventListener('mouseover', moveButton); // Per chi usa il mouse
 
         function acceptLove() {
             question.style.display = 'none';
-            buttonsDiv.style.display = 'none'; // Nasconde il contenitore dei bottoni
-            mainImage.style.display = 'none';
+            // Nascondiamo direttamente i bottoni invece del div container
+            btnYes.style.display = 'none';
+            btnNo.style.display = 'none';
+            
+            // Se c'è un'immagine principale, nascondila
+            if(mainImage) mainImage.style.display = 'none';
+            
             celebration.classList.remove('hidden');
             document.body.style.backgroundColor = "#ffcdd2";
         }
